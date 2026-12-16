@@ -10,7 +10,7 @@ env:
   nonprod-account-id: '316691227820' # Required. AWS Account ID for nonprod environment (dev1)
   prod-account-id: '907437910282' # Required. AWS Account ID for prod environment (NinetyIO-prod)
   service-name: # Required. Your service name. MUST MATCH REPOSITORY NAME!
-  service-type: # Required. Service type of either: 'ecs' or 'lambda'.
+  service-type: # Required. Service type of: 'eks', 'ecs', or 'lambda' (comma-separated for multiple).
   slack-user-group: # Optional. A Slack user group ID to add to the Slack alert channel.
   team-name: # Required. Your team name.
   custom-policy-names: # Optional. A comma-separated string of custom IAM policy names.
@@ -114,7 +114,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: PaaPy Onboarding
-        uses: humalytix/PaaPy-onboarding@v5
+        uses: humalytix/PaaPy-onboarding@v6
         id: onboarding
         with:
           env: nonprod
@@ -148,7 +148,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: PaaPy Onboarding
-        uses: humalytix/PaaPy-onboarding@v5
+        uses: humalytix/PaaPy-onboarding@v6
         id: onboarding
         with:
           env: prod
