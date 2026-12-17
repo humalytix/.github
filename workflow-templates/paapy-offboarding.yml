@@ -11,7 +11,7 @@ env:
   nonprod-account-id: '316691227820' # Required. AWS Account ID for nonprod environment (dev1)
   prod-account-id: '907437910282' # Required. AWS Account ID for prod environment (NinetyIO-prod)
   service-name: # Required. Your service name. MUST MATCH REPOSITORY NAME!
-  service-type: # Required. Service type of either: 'ecs' or 'lambda'.
+  service-type: # Required. Service type of: 'eks', 'ecs', or 'lambda' (comma-separated for multiple).
   slack-user-group: # Optional. A Slack user group ID to add to the Slack alert channel.
   team-name: # Required. Your team name.
   custom-policy-names: # Optional. A comma-separated string of custom IAM policy names.
@@ -62,7 +62,8 @@ jobs:
               "customfield_10647": ["Delivery"]
             }}')
 
-            echo "ticket=https://traxion.atlassian.net/browse/$(echo $response | jq -r .key)" >> $GITHUB_OUTPUT
+            key=$(printf '%s' "$response" | jq -er '.key | strings | select(length > 0)')
+            echo "ticket=https://traxion.atlassian.net/browse/$key" >> "$GITHUB_OUTPUT"
 
       - name: Send Slack Message with JIRA Ticket # Sends a message in #delivery-pipelines Slack Channel
         uses: humalytix/PaaPy-slack-notifications@v1
@@ -88,7 +89,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: PaaPy Offboarding
-        uses: humalytix/PaaPy-onboarding@v4
+        uses: humalytix/PaaPy-onboarding@v6
         with:
           env: nonprod
           account-id: ${{ env.nonprod-account-id }}
@@ -116,7 +117,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: PaaPy Offboarding
-        uses: humalytix/PaaPy-onboarding@v3
+        uses: humalytix/PaaPy-onboarding@v6
         with:
           env: prod
           account-id: ${{ env.prod-account-id }}
@@ -146,9 +147,9 @@ jobs:
           private-key: ${{ secrets.PAAPY_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
 
-      - name: Create ECR Repo
+      - name: Offboard ECR Repo
         id: ecr
-        uses: humalytix/PaaPy-ecr@v2
+        uses: humalytix/PaaPy-ecr@v3
         with:
           app-token: ${{ steps.app-token.outputs.token }}
           harness-token: ${{ secrets.HARNESS_IO_SECRET }}
